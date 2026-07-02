@@ -1,0 +1,393 @@
+<style>
+  :root {
+    --ground: #0a0912;
+    --surface: rgba(26, 22, 38, 0.72);
+    --surface-solid: #15121f;
+    --line: rgba(233, 229, 242, 0.12);
+    --text: #e9e5f2;
+    --muted: #9b93b4;
+    --amber: #f0a848;
+    --teal: #5fd3c9;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* ---- Chrome ---- */
+  .brand {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 20px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .brand p {
+    margin: 4px 0 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .readout {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    right: 20px;
+    z-index: 10;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.7;
+    color: var(--muted);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout b {
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  .hint {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    max-width: 80vw;
+  }
+  .hint .ring {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 14px;
+    border: 1.5px solid var(--line);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 2.6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- Control dock ---- */
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--surface);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    max-width: calc(100vw - 24px);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 11px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.08s ease;
+  }
+  .btn:active { transform: scale(0.94); }
+  .btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .btn.mode[data-mode="attract"] { border-color: rgba(95, 211, 201, 0.5); color: var(--teal); }
+  .btn.mode[data-mode="repel"] { border-color: rgba(240, 168, 72, 0.5); color: var(--amber); }
+
+  .btn.primary {
+    background: linear-gradient(135deg, var(--amber), #e0783a);
+    border-color: transparent;
+    color: #1a0f05;
+    font-weight: 600;
+  }
+
+  .icon-label { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+  @media (max-width: 380px) {
+    .btn { padding: 11px 12px; font-size: 12px; }
+    .brand p { display: none; }
+  }
+</style>
+
+<canvas id="stage"></canvas>
+
+<div class="brand">
+  <h1>Orbikular</h1>
+  <p>Gravitationsfeld &middot; berühren &amp; ziehen</p>
+</div>
+
+<div class="readout" aria-hidden="true">
+  <div><b id="r-count">0</b> Körper</div>
+  <div><b id="r-fps">60</b> fps</div>
+</div>
+
+<div class="hint" id="hint">
+  <div class="ring"></div>
+  Tippe und ziehe über die Fläche
+</div>
+
+<div class="dock" role="toolbar" aria-label="Steuerung">
+  <button class="btn mode" id="modeBtn" data-mode="attract" aria-label="Modus wechseln">
+    <span class="icon-label"><span class="dot"></span><span id="modeText">Anziehen</span></span>
+  </button>
+  <button class="btn primary" id="burstBtn">Supernova</button>
+  <button class="btn" id="resetBtn" aria-label="Zurücksetzen">Neu</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("stage");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var W = 0, H = 0, DPR = 1;
+  var particles = [];
+  var pointer = { x: 0, y: 0, active: false };
+  var mode = "attract"; // or "repel"
+  var lastInteract = 0;
+
+  var BASE_COUNT = reduced ? 90 : (window.innerWidth < 520 ? 220 : 420);
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function makeParticle(x, y, energetic) {
+    var ang = rand(0, Math.PI * 2);
+    var sp = energetic ? rand(2.5, 7) : rand(0, 0.4);
+    return {
+      x: x, y: y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp,
+      m: rand(0.6, 1.8)
+    };
+  }
+
+  function seed() {
+    particles.length = 0;
+    for (var i = 0; i < BASE_COUNT; i++) {
+      particles.push(makeParticle(rand(0, W), rand(0, H), false));
+    }
+  }
+
+  function burst() {
+    var cx = pointer.active ? pointer.x : W / 2;
+    var cy = pointer.active ? pointer.y : H / 2;
+    var n = reduced ? 40 : 120;
+    for (var i = 0; i < n; i++) {
+      particles.push(makeParticle(cx, cy, true));
+    }
+    // cap total so it stays smooth
+    var cap = reduced ? 260 : 900;
+    if (particles.length > cap) particles.splice(0, particles.length - cap);
+    updateCount();
+  }
+
+  // color from speed: teal (slow) -> amber (fast)
+  function speedColor(v, alpha) {
+    var t = Math.min(v / 6, 1);
+    // hue 172 (teal) -> 38 (amber)
+    var hue = 172 - t * 134;
+    var light = 55 + t * 12;
+    return "hsla(" + hue.toFixed(0) + ", 85%, " + light.toFixed(0) + "%, " + alpha + ")";
+  }
+
+  var fps = 60, fpsAcc = 0, fpsFrames = 0, fpsLast = 0;
+
+  function frame(now) {
+    if (!fpsLast) fpsLast = now;
+    var dt = now - fpsLast;
+    fpsLast = now;
+    fpsAcc += dt; fpsFrames++;
+    if (fpsAcc >= 500) {
+      fps = Math.round(1000 / (fpsAcc / fpsFrames));
+      document.getElementById("r-fps").textContent = fps;
+      fpsAcc = 0; fpsFrames = 0;
+    }
+
+    // motion-blur trail
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(10, 9, 18, " + (reduced ? 1 : 0.22) + ")";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = "lighter";
+
+    var px = pointer.x, py = pointer.y;
+    var pull = pointer.active;
+    var sign = mode === "attract" ? 1 : -1;
+
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+
+      if (pull) {
+        var dx = px - p.x;
+        var dy = py - p.y;
+        var d2 = dx * dx + dy * dy + 140;
+        var d = Math.sqrt(d2);
+        var force = (sign * 340) / d2;
+        // radial
+        p.vx += (dx / d) * force;
+        p.vy += (dy / d) * force;
+        // tangential swirl -> creates orbits instead of collapse
+        if (mode === "attract") {
+          var swirl = 22 / d;
+          p.vx += (-dy / d) * swirl;
+          p.vy += (dx / d) * swirl;
+        }
+      }
+
+      p.vx *= 0.982;
+      p.vy *= 0.982;
+
+      if (!pull && !reduced) {
+        // gentle idle drift
+        p.vx += (Math.random() - 0.5) * 0.03;
+        p.vy += (Math.random() - 0.5) * 0.03;
+      }
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // soft wrap
+      if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+
+      var v = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+      var r = p.m * (1 + Math.min(v * 0.12, 1.1));
+
+      ctx.beginPath();
+      ctx.fillStyle = speedColor(v, 0.9);
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // glow at pointer
+    if (pull) {
+      var g = ctx.createRadialGradient(px, py, 0, px, py, 60);
+      var c = mode === "attract" ? "95,211,201" : "240,168,72";
+      g.addColorStop(0, "rgba(" + c + ",0.35)");
+      g.addColorStop(1, "rgba(" + c + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, 60, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function updateCount() {
+    document.getElementById("r-count").textContent = particles.length;
+  }
+
+  // ---- interaction ----
+  var hint = document.getElementById("hint");
+  function dismissHint() {
+    if (hint) { hint.style.opacity = "0"; setTimeout(function () { if (hint) hint.remove(); hint = null; }, 800); }
+  }
+
+  function setPointer(e) {
+    var t = e.touches ? e.touches[0] : e;
+    if (!t) return;
+    pointer.x = t.clientX;
+    pointer.y = t.clientY;
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    pointer.active = true;
+    setPointer(e);
+    dismissHint();
+    var t = e.timeStamp;
+    if (t - lastInteract < 300) burst(); // double tap = supernova
+    lastInteract = t;
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (pointer.active || pointer.x === 0) setPointer(e);
+  });
+  window.addEventListener("pointerup", function () { pointer.active = false; });
+  window.addEventListener("pointercancel", function () { pointer.active = false; });
+
+  // buttons
+  var modeBtn = document.getElementById("modeBtn");
+  var modeText = document.getElementById("modeText");
+  modeBtn.addEventListener("click", function () {
+    mode = mode === "attract" ? "repel" : "attract";
+    modeBtn.setAttribute("data-mode", mode);
+    modeText.textContent = mode === "attract" ? "Anziehen" : "Abstoßen";
+  });
+  document.getElementById("burstBtn").addEventListener("click", function () { dismissHint(); burst(); });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    ctx.clearRect(0, 0, W, H);
+    seed(); updateCount();
+  });
+
+  window.addEventListener("resize", resize);
+
+  resize();
+  seed();
+  updateCount();
+  pointer.x = W / 2; pointer.y = H / 2;
+  requestAnimationFrame(frame);
+})();
+</script>
