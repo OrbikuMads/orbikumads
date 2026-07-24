@@ -1,0 +1,671 @@
+<style>
+  :root {
+    --ground: #0a0912;
+    --surface: rgba(26, 22, 38, 0.72);
+    --surface-solid: #15121f;
+    --surface-2: rgba(233, 229, 242, 0.05);
+    --line: rgba(233, 229, 242, 0.12);
+    --text: #e9e5f2;
+    --muted: #9b93b4;
+    --amber: #f0a848;
+    --teal: #5fd3c9;
+    --red: #ff6b6b;
+    --green: #6fe0a0;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(95,211,201,0.10), transparent 60%),
+      radial-gradient(1000px 500px at -10% 10%, rgba(240,168,72,0.08), transparent 55%),
+      var(--ground);
+    padding: max(20px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  /* ---- Header ---- */
+  .brand { margin-bottom: 6px; }
+  .brand .kicker {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .brand h1 {
+    margin: 6px 0 0;
+    font-size: clamp(24px, 6vw, 34px);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .brand h1 .accent {
+    background: linear-gradient(135deg, var(--teal), #8ce3db);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand p.sub {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 46ch;
+  }
+
+  /* ---- Disclaimer banner ---- */
+  .disclaimer {
+    margin: 18px 0 20px;
+    padding: 13px 15px;
+    background: rgba(240, 168, 72, 0.08);
+    border: 1px solid rgba(240, 168, 72, 0.28);
+    border-radius: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #f4d3a0;
+    display: flex;
+    gap: 10px;
+  }
+  .disclaimer .ic { flex: none; font-size: 15px; line-height: 1.3; }
+  .disclaimer b { color: var(--amber); }
+
+  /* ---- Search ---- */
+  .search {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    background: var(--surface);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    padding: 11px 6px 11px 12px;
+    outline: none;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search button {
+    appearance: none;
+    border: none;
+    background: linear-gradient(135deg, var(--teal), #49b6ad);
+    color: #04211f;
+    font-weight: 650;
+    font-size: 14px;
+    padding: 0 18px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+  .search button:active { transform: scale(0.95); }
+
+  /* ---- Chips ---- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 4px;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .chip:hover { border-color: rgba(95,211,201,0.5); }
+  .chip:active { transform: scale(0.95); }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 26px 0 10px;
+  }
+
+  /* ---- Result cards ---- */
+  .results { margin-top: 4px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 18px 6px;
+    margin-bottom: 16px;
+    animation: rise 0.4s ease both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 640;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card h2 .emoji { font-size: 22px; }
+  .card .lead {
+    margin: 8px 0 2px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .block { margin: 16px 0; }
+  .block h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .block.warn h3 { color: var(--red); }
+  .block ul { margin: 0; padding: 0; list-style: none; }
+  .block li {
+    position: relative;
+    padding: 6px 0 6px 26px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    border-top: 1px solid rgba(233,229,242,0.06);
+  }
+  .block li:first-child { border-top: none; }
+  .block li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 13px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px rgba(95,211,201,0.6);
+  }
+  .block.warn li::before { background: var(--red); box-shadow: 0 0 8px rgba(255,107,107,0.6); }
+
+  .warn {
+    background: rgba(255, 107, 107, 0.06);
+    border: 1px solid rgba(255, 107, 107, 0.22);
+    border-radius: 14px;
+    padding: 4px 14px 10px;
+  }
+
+  /* ---- Empty / no match ---- */
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .empty .big { font-size: 30px; display: block; margin-bottom: 10px; }
+
+  /* ---- Emergency footer ---- */
+  .emergency {
+    margin-top: 30px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .emergency h3 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .emergency .rows { display: grid; gap: 10px; }
+  .num {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+    padding: 11px 14px;
+    background: rgba(233,229,242,0.04);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .num:hover { border-color: rgba(255,107,107,0.4); }
+  .num .n {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--amber);
+    min-width: 62px;
+  }
+  .num .d { font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .num .d b { color: var(--text); font-weight: 600; display: block; }
+
+  footer {
+    margin-top: 26px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    font-family: var(--mono);
+  }
+</style>
+
+<div class="wrap">
+  <header class="brand">
+    <div class="kicker">Orbikular &middot; Selbsthilfe</div>
+    <h1>Was hilft <span class="accent">bei mir?</span></h1>
+    <p class="sub">Beschreibe deine Beschwerden &mdash; du bekommst sofort erprobte Tipps zur Linderung und Genesung, damit du erst mal selbst etwas tun kannst.</p>
+  </header>
+
+  <div class="disclaimer">
+    <span class="ic">&#9888;&#65039;</span>
+    <span><b>Kein Arztersatz.</b> Diese App gibt allgemeine Selbsthilfe-Tipps und stellt <b>keine Diagnose</b>. Bei starken, anhaltenden oder ungewöhnlichen Beschwerden, bei Kindern, Schwangeren oder chronisch Kranken bitte ärztlichen Rat einholen. Im Notfall <b>112</b>.</span>
+  </div>
+
+  <div class="search">
+    <input id="q" type="search" inputmode="search" autocomplete="off"
+      placeholder="z.B. Kopfschmerzen, Husten, Übelkeit…" aria-label="Symptome eingeben" />
+    <button id="go">Tipps</button>
+  </div>
+
+  <div class="chips" id="chips" aria-label="Häufige Beschwerden"></div>
+
+  <div class="section-label" id="resLabel" style="display:none;">Ergebnisse</div>
+  <div class="results" id="results"></div>
+
+  <div class="emergency">
+    <h3>&#128680; Sofort Hilfe holen</h3>
+    <div class="rows">
+      <a class="num" href="tel:112">
+        <span class="n">112</span>
+        <span class="d"><b>Notruf</b>Atemnot, Brustschmerz, Bewusstlosigkeit, starke Blutung, Schlaganfall-Zeichen</span>
+      </a>
+      <a class="num" href="tel:116117">
+        <span class="n">116 117</span>
+        <span class="d"><b>Ärztlicher Bereitschaftsdienst</b>Akut krank außerhalb der Sprechzeiten, aber kein Notfall</span>
+      </a>
+      <a class="num" href="tel:0080011012112">
+        <span class="n">Giftnotruf</span>
+        <span class="d"><b>Bei Vergiftungen</b>Regionale Nummer &ndash; Verpackung/Substanz bereithalten</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    Orbikular &middot; Allgemeine Gesundheitsinformation, keine medizinische Beratung.<br>
+    Alle Daten bleiben auf deinem Gerät.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* --------------------------------------------------------------
+     Wissensbasis: häufige Alltagsbeschwerden.
+     Jeder Eintrag: Namen/Synonyme (keys), Emoji, Kurztext (lead),
+     self = Selbsthilfe-Tipps, doctor = "Wann zum Arzt / Warnsignale".
+     Rein informativ, allgemein gehalten, kein Diagnose-Anspruch.
+  ----------------------------------------------------------------*/
+  var DB = [
+    {
+      id: "erkaeltung", emoji: "&#129296;", title: "Erkältung / grippaler Infekt",
+      keys: ["erkältung","erkaeltung","schnupfen","grippaler infekt","verkühlung","nase läuft","laufende nase","virus","infekt"],
+      lead: "Meist harmlos und selbstlimitierend – nach 7–10 Tagen abgeklungen. Ziel: Symptome lindern und dem Körper Ruhe geben.",
+      self: [
+        "Viel trinken (Wasser, ungesüßter Tee) – hält Schleimhäute feucht.",
+        "Ausreichend schlafen und Belastung reduzieren, ruhig 1–2 Tage auskurieren.",
+        "Warme Getränke, Hühnersuppe und Inhalieren mit Wasserdampf lindern.",
+        "Nasenspülung mit Salzwasser (Nasendusche) befreit die Nase.",
+        "Räume regelmäßig lüften, für angenehme Luftfeuchtigkeit sorgen."
+      ],
+      doctor: [
+        "Fieber über 39 °C oder länger als 3 Tage.",
+        "Atemnot, Druck auf der Brust oder pfeifende Atmung.",
+        "Beschwerden bessern sich nach 10 Tagen nicht oder verschlimmern sich.",
+        "Starke einseitige Kopf-/Gesichtsschmerzen (Verdacht Nebenhöhlen)."
+      ]
+    },
+    {
+      id: "husten", emoji: "&#128168;", title: "Husten",
+      keys: ["husten","reizhusten","hustenreiz","trockener husten","verschleimt","schleim"],
+      lead: "Husten reinigt die Atemwege. Ein Reizhusten bei Erkältung klingt meist innerhalb von 2–3 Wochen ab.",
+      self: [
+        "Warme Getränke und Honig (ab 1 Jahr) beruhigen den Hals – abends ein Teelöffel.",
+        "Wasserdampf inhalieren, Luft nicht zu trocken halten.",
+        "Bei festsitzendem Schleim: ausreichend trinken, das löst besser als jedes Mittel.",
+        "Nicht rauchen, Reizstoffe (Rauch, Staub) meiden.",
+        "Oberkörper beim Schlafen leicht erhöht lagern."
+      ],
+      doctor: [
+        "Husten mit Blut oder rostbraunem Auswurf.",
+        "Atemnot, hohes Fieber oder starke Abgeschlagenheit.",
+        "Husten dauert länger als 3 Wochen an.",
+        "Pfeifende Atmung / Verdacht auf Asthma."
+      ]
+    },
+    {
+      id: "halsschmerzen", emoji: "&#128483;&#65039;", title: "Halsschmerzen",
+      keys: ["halsschmerzen","hals tut weh","schluckbeschwerden","kratzen im hals","rachen","mandeln"],
+      lead: "Oft viral und harmlos. Abschwellende und beruhigende Hausmittel helfen über die schlimmsten Tage.",
+      self: [
+        "Warmer Tee mit Honig, Salbei oder Kamille beruhigt den Rachen.",
+        "Mit lauwarmem Salzwasser gurgeln (1 TL Salz auf 250 ml).",
+        "Lutschtabletten oder Bonbons halten den Hals feucht.",
+        "Genug trinken und die Stimme schonen.",
+        "Bei Bedarf kühlende oder wärmende Halswickel."
+      ],
+      doctor: [
+        "Sehr starke, einseitige Schmerzen oder erschwerte Atmung/Schlucken.",
+        "Hohes Fieber und weiße Beläge auf den Mandeln (Verdacht Bakterien).",
+        "Keine Besserung nach 3–4 Tagen oder Verschlimmerung.",
+        "Hautausschlag oder stark geschwollene Lymphknoten."
+      ]
+    },
+    {
+      id: "fieber", emoji: "&#127777;&#65039;", title: "Fieber",
+      keys: ["fieber","temperatur","erhöhte temperatur","schüttelfrost","schwitzen"],
+      lead: "Fieber ist eine sinnvolle Abwehrreaktion. Wichtig ist, den Körper zu unterstützen und den Verlauf zu beobachten.",
+      self: [
+        "Ruhe und Bettruhe – der Körper braucht Energie zur Abwehr.",
+        "Viel trinken, um den erhöhten Flüssigkeitsverlust auszugleichen.",
+        "Wadenwickel oder lauwarme Waschungen können sanft senken.",
+        "Leichte Kleidung, nicht zu warm zudecken.",
+        "Fiebersenker (z.B. mit Paracetamol/Ibuprofen) nur nach Packungsbeilage und in Maßen."
+      ],
+      doctor: [
+        "Fieber über 39,5 °C oder länger als 3 Tage.",
+        "Bei Säuglingen unter 3 Monaten: jedes Fieber ärztlich abklären.",
+        "Steifer Nacken, Hautausschlag, Verwirrtheit, Krampfanfall → sofort Notruf.",
+        "Starke Schmerzen, Atemnot oder sehr schlechter Allgemeinzustand."
+      ]
+    },
+    {
+      id: "kopfschmerzen", emoji: "&#129504;", title: "Kopfschmerzen",
+      keys: ["kopfschmerzen","kopfweh","kopf tut weh","migräne","migraene","spannungskopfschmerz","druck im kopf"],
+      lead: "Spannungskopfschmerzen sind häufig und meist harmlos – oft durch Verspannung, Flüssigkeitsmangel oder Stress.",
+      self: [
+        "Ein großes Glas Wasser trinken – Flüssigkeitsmangel ist ein häufiger Auslöser.",
+        "Frische Luft, kurze Pause vom Bildschirm, Augen entspannen.",
+        "Pfefferminzöl auf Schläfen und Nacken einmassieren.",
+        "Nacken- und Schulterverspannungen lockern, Haltung prüfen.",
+        "Bei Migräne: Reizarmut, abgedunkelter Raum, Ruhe."
+      ],
+      doctor: [
+        "Plötzlicher, extrem starker „Vernichtungskopfschmerz" → sofort 112.",
+        "Kopfschmerz mit Fieber, Nackensteife, Verwirrtheit oder Lähmung.",
+        "Nach Sturz/Kopfverletzung.",
+        "Neu auftretend und anhaltend, besonders ab 50 Jahren."
+      ]
+    },
+    {
+      id: "magendarm", emoji: "&#129761;", title: "Übelkeit / Magen-Darm",
+      keys: ["übelkeit","uebelkeit","erbrechen","durchfall","magen darm","magenschmerzen","brechreiz","magenverstimmung","bauchschmerzen","bauchweh"],
+      lead: "Ein Magen-Darm-Infekt klingt meist nach 2–3 Tagen von allein ab. Das Wichtigste: Flüssigkeit und Elektrolyte.",
+      self: [
+        "Viel in kleinen Schlucken trinken (Wasser, ungesüßter Tee, Elektrolytlösung).",
+        "Schonkost: Zwieback, geriebener Apfel, Banane, Reis, Haferschleim.",
+        "Auf Fettiges, Milch, Alkohol und Kaffee vorerst verzichten.",
+        "Ruhe gönnen, Wärmflasche auf dem Bauch entspannt.",
+        "Nach dem Toilettengang gründlich Hände waschen (Ansteckung vermeiden)."
+      ],
+      doctor: [
+        "Blut im Stuhl oder Erbrochenen.",
+        "Zeichen von Austrocknung: kein Wasserlassen, Schwindel, trockener Mund.",
+        "Starke, anhaltende oder einseitige Bauchschmerzen (z.B. rechts unten).",
+        "Durchfall/Erbrechen länger als 2–3 Tage oder hohes Fieber."
+      ]
+    },
+    {
+      id: "ruecken", emoji: "&#127993;", title: "Rückenschmerzen",
+      keys: ["rückenschmerzen","ruecken","rücken tut weh","kreuzschmerzen","verspannung","hexenschuss","lendenwirbel"],
+      lead: "Unspezifische Rückenschmerzen sind sehr häufig und meist harmlos. Bewegung hilft mehr als Schonung.",
+      self: [
+        "In Bewegung bleiben – Bettruhe verschlimmert es eher.",
+        "Wärme (Wärmepflaster, warmes Bad) entspannt die Muskulatur.",
+        "Leichte Dehn- und Mobilisationsübungen, sanftes Spazierengehen.",
+        "Stufenlagerung (Beine hoch auf Würfel/Stuhl) entlastet den unteren Rücken.",
+        "Arbeitsplatz und Sitzhaltung überprüfen, öfter aufstehen."
+      ],
+      doctor: [
+        "Ausstrahlen in die Beine, Taubheit oder Kraftverlust.",
+        "Probleme beim Wasserlassen/Stuhlgang oder Taubheit im Reithosen-Bereich → sofort.",
+        "Nach Sturz/Unfall oder bei bekannter Osteoporose.",
+        "Fieber, Gewichtsverlust oder nächtliche Schmerzen."
+      ]
+    },
+    {
+      id: "schlaf", emoji: "&#128564;", title: "Schlafprobleme",
+      keys: ["schlafprobleme","schlaflosigkeit","insomnie","kann nicht schlafen","einschlafen","durchschlafen","müde","muede"],
+      lead: "Gelegentliche Schlafprobleme sind normal. Feste Routinen und Schlafhygiene wirken oft besser als Mittel.",
+      self: [
+        "Feste Schlaf- und Aufstehzeiten – auch am Wochenende.",
+        "1 Stunde vor dem Schlafen: kein Bildschirm, gedämpftes Licht.",
+        "Koffein ab dem Nachmittag und Alkohol am Abend meiden.",
+        "Schlafzimmer kühl, dunkel und ruhig halten.",
+        "Bei Gedankenkreisen: aufstehen, ruhige Tätigkeit, erst bei Müdigkeit zurück ins Bett."
+      ],
+      doctor: [
+        "Schlaflosigkeit über mehrere Wochen mit Leidensdruck.",
+        "Lautes Schnarchen mit Atemaussetzern (Verdacht Schlafapnoe).",
+        "Ausgeprägte Tagesmüdigkeit, Einschlafen am Steuer.",
+        "Zusammen mit gedrückter Stimmung, Angst oder Antriebslosigkeit."
+      ]
+    },
+    {
+      id: "stress", emoji: "&#129496;", title: "Stress / innere Unruhe",
+      keys: ["stress","unruhe","anspannung","überfordert","ueberfordert","angst","nervös","nervoes","burnout","erschöpft","erschoepft"],
+      lead: "Anhaltende Anspannung belastet Körper und Psyche. Kleine, regelmäßige Pausen helfen mehr als eine große.",
+      self: [
+        "Atemübung: 4 Sek. einatmen, 6 Sek. ausatmen, ein paar Minuten lang.",
+        "Bewegung an der frischen Luft baut Stresshormone ab.",
+        "Aufgaben aufschreiben und priorisieren – das entlastet den Kopf.",
+        "Feste Pausen und Bildschirm-freie Zeiten einplanen.",
+        "Kontakt zu vertrauten Menschen suchen, darüber sprechen."
+      ],
+      doctor: [
+        "Anhaltende Niedergeschlagenheit, Interessenverlust über 2 Wochen.",
+        "Panikattacken, ständige Sorgen, körperliche Symptome ohne Erklärung.",
+        "Schlaf, Appetit oder Alltag sind deutlich beeinträchtigt.",
+        "Gedanken, sich selbst zu schaden → sofort Hilfe: Telefonseelsorge 0800 111 0 111."
+      ]
+    },
+    {
+      id: "allergie", emoji: "&#129655;", title: "Heuschnupfen / Allergie",
+      keys: ["allergie","heuschnupfen","pollen","niesen","juckende augen","allergisch","tränende augen"],
+      lead: "Allergischer Schnupfen ist lästig, aber gut behandelbar. Auslöser meiden ist der wichtigste Schritt.",
+      self: [
+        "Pollenflug-Vorhersage checken, Fenster zu Stoßzeiten geschlossen halten.",
+        "Abends Haare waschen, Straßenkleidung nicht im Schlafzimmer ablegen.",
+        "Nasenspülung mit Salzwasser spült Pollen aus der Nase.",
+        "Antihistaminika aus der Apotheke lindern (Beratung dort einholen).",
+        "Sonnenbrille draußen schützt die Augen vor Pollen."
+      ],
+      doctor: [
+        "Atemnot, pfeifende Atmung oder Engegefühl im Hals → Verdacht Asthma/Anaphylaxie, ggf. 112.",
+        "Beschwerden trotz frei verkäuflicher Mittel stark belastend.",
+        "Neue Nahrungsmittel-/Insektenstich-Reaktion mit Schwellung.",
+        "Zur Ursachenabklärung (Allergietest) und ggf. Hyposensibilisierung."
+      ]
+    },
+    {
+      id: "wunde", emoji: "&#129657;", title: "Kleine Wunde / Schürfwunde",
+      keys: ["wunde","schnittwunde","schürfwunde","schuerfwunde","verletzung","blutet","kratzer","schnitt"],
+      lead: "Kleine, oberflächliche Wunden kann man meist gut selbst versorgen.",
+      self: [
+        "Hände waschen, dann die Wunde unter sauberem Wasser reinigen.",
+        "Bei Bedarf desinfizieren (Wunddesinfektionsmittel).",
+        "Mit sterilem Pflaster oder Wundauflage abdecken.",
+        "Verband bei Verschmutzung oder Durchnässen wechseln.",
+        "Auf Entzündungszeichen achten: Rötung, Wärme, Pochen, Eiter."
+      ],
+      doctor: [
+        "Tiefe, klaffende oder stark blutende Wunden (evtl. Naht nötig).",
+        "Verschmutzte/durch Biss verursachte Wunden.",
+        "Tetanus-Schutz unklar oder älter als 10 Jahre.",
+        "Zunehmende Rötung, Schwellung, Fieber (Verdacht Infektion)."
+      ]
+    },
+    {
+      id: "sonnenbrand", emoji: "&#9728;&#65039;", title: "Sonnenbrand",
+      keys: ["sonnenbrand","verbrannt","haut rot","uv","sonne"],
+      lead: "Ein leichter Sonnenbrand heilt in einigen Tagen. Kühlen und Feuchtigkeit stehen im Vordergrund.",
+      self: [
+        "Sofort aus der Sonne, betroffene Haut kühlen (kühle Umschläge, nicht eisig).",
+        "Viel trinken – Sonnenbrand entzieht dem Körper Flüssigkeit.",
+        "Feuchtigkeitsspendende After-Sun- oder Aloe-Vera-Produkte auftragen.",
+        "Locker sitzende Kleidung, Haut in den Folgetagen bedecken.",
+        "Blasen nicht aufstechen."
+      ],
+      doctor: [
+        "Große Blasen, starke Schmerzen oder ausgedehnte Verbrennung.",
+        "Fieber, Schüttelfrost, Übelkeit (Verdacht Sonnenstich/Hitze).",
+        "Sonnenbrand bei Säuglingen und Kleinkindern.",
+        "Zeichen einer Infektion der Blasen."
+      ]
+    }
+  ];
+
+  var chips = ["Erkältung","Kopfschmerzen","Husten","Halsschmerzen","Fieber","Übelkeit","Rückenschmerzen","Schlafprobleme","Stress","Heuschnupfen"];
+
+  var qEl = document.getElementById("q");
+  var goEl = document.getElementById("go");
+  var resEl = document.getElementById("results");
+  var resLabel = document.getElementById("resLabel");
+  var chipsEl = document.getElementById("chips");
+
+  // normalize: lowercase + Umlaute
+  function norm(s) {
+    return (s || "").toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9 ]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  // score a DB entry against the query
+  function score(entry, q) {
+    var nq = norm(q);
+    if (!nq) return 0;
+    var terms = nq.split(" ").filter(function (t) { return t.length >= 3; });
+    if (!terms.length) terms = nq.split(" ");
+    var best = 0;
+    var haystacks = entry.keys.concat([entry.title]).map(norm);
+    for (var t = 0; t < terms.length; t++) {
+      var term = terms[t];
+      for (var h = 0; h < haystacks.length; h++) {
+        var hay = haystacks[h];
+        if (hay === term) best = Math.max(best, 10);
+        else if (hay.indexOf(term) !== -1) best = Math.max(best, 6);
+        else if (term.length >= 4 && (term.indexOf(hay) !== -1 || fuzzy(hay, term))) best = Math.max(best, 4);
+      }
+    }
+    return best;
+  }
+
+  // very light fuzzy: shared prefix of >=4 chars
+  function fuzzy(a, b) {
+    var n = Math.min(a.length, b.length, 6);
+    var same = 0;
+    for (var i = 0; i < n; i++) { if (a[i] === b[i]) same++; else break; }
+    return same >= 4;
+  }
+
+  function tips(list, warn) {
+    var out = "<ul>";
+    for (var i = 0; i < list.length; i++) out += "<li>" + list[i] + "</li>";
+    return out + "</ul>";
+  }
+
+  function render(entry) {
+    return '' +
+      '<div class="card">' +
+        '<h2><span class="emoji">' + entry.emoji + '</span>' + entry.title + '</h2>' +
+        '<p class="lead">' + entry.lead + '</p>' +
+        '<div class="block">' +
+          '<h3>&#128161; Das kannst du selbst tun</h3>' + tips(entry.self) +
+        '</div>' +
+        '<div class="block warn">' +
+          '<h3>&#128309; Wann zum Arzt / Warnsignale</h3>' + tips(entry.doctor) +
+        '</div>' +
+      '</div>';
+  }
+
+  function search(q) {
+    var scored = DB.map(function (e) { return { e: e, s: score(e, q) }; })
+      .filter(function (x) { return x.s > 0; })
+      .sort(function (a, b) { return b.s - a.s; });
+
+    resLabel.style.display = "block";
+
+    if (!scored.length) {
+      resEl.innerHTML =
+        '<div class="empty"><span class="big">&#129300;</span>' +
+        'Dazu habe ich keine passenden Tipps gefunden.<br>' +
+        'Versuch ein einzelnes Stichwort (z.&nbsp;B. „Husten") oder tippe unten auf eine Beschwerde.<br><br>' +
+        'Bei unklaren oder starken Beschwerden wende dich bitte an den ärztlichen Bereitschaftsdienst <b>116&nbsp;117</b>.</div>';
+      return;
+    }
+
+    // show top matches (max 3)
+    var html = "";
+    var top = scored.slice(0, 3);
+    for (var i = 0; i < top.length; i++) html += render(top[i].e);
+    resEl.innerHTML = html;
+    resLabel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function run() {
+    var q = qEl.value.trim();
+    if (!q) { resEl.innerHTML = ""; resLabel.style.display = "none"; return; }
+    search(q);
+  }
+
+  goEl.addEventListener("click", run);
+  qEl.addEventListener("keydown", function (e) { if (e.key === "Enter") run(); });
+
+  // build chips
+  for (var i = 0; i < chips.length; i++) {
+    (function (label) {
+      var b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.textContent = label;
+      b.addEventListener("click", function () { qEl.value = label; run(); });
+      chipsEl.appendChild(b);
+    })(chips[i]);
+  }
+})();
+</script>
