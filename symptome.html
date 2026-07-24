@@ -268,9 +268,14 @@
     font-size: 18px;
     font-weight: 700;
     color: var(--amber);
-    min-width: 62px;
+    flex: none;
+    width: 74px;
+    white-space: nowrap;
   }
-  .num .d { font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .num .n.sm { font-size: 13px; letter-spacing: 0.02em; white-space: normal; line-height: 1.3; }
+  .num.info { cursor: default; }
+  .num.info:hover { border-color: var(--line); }
+  .num .d { flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
   .num .d b { color: var(--text); font-weight: 600; display: block; }
 
   footer {
@@ -317,10 +322,10 @@
         <span class="n">116 117</span>
         <span class="d"><b>Ärztlicher Bereitschaftsdienst</b>Akut krank außerhalb der Sprechzeiten, aber kein Notfall</span>
       </a>
-      <a class="num" href="tel:0080011012112">
-        <span class="n">Giftnotruf</span>
-        <span class="d"><b>Bei Vergiftungen</b>Regionale Nummer &ndash; Verpackung/Substanz bereithalten</span>
-      </a>
+      <div class="num info">
+        <span class="n sm">Gift&shy;notruf</span>
+        <span class="d"><b>Bei Vergiftungen</b>Es gibt regionale Nummern (je nach Bundesland). Bei schweren Symptomen sofort <b>112</b>. Verpackung/Substanz bereithalten.</span>
+      </div>
     </div>
   </div>
 
@@ -425,7 +430,7 @@
         "Bei Migräne: Reizarmut, abgedunkelter Raum, Ruhe."
       ],
       doctor: [
-        "Plötzlicher, extrem starker „Vernichtungskopfschmerz" → sofort 112.",
+        "Plötzlicher, extrem starker Vernichtungskopfschmerz (wie nie zuvor) → sofort 112.",
         "Kopfschmerz mit Fieber, Nackensteife, Verwirrtheit oder Lähmung.",
         "Nach Sturz/Kopfverletzung.",
         "Neu auftretend und anhaltend, besonders ab 50 Jahren."
