@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>SnapShop – Foto knipsen, günstig kaufen</title>
+  <meta name="description" content="Fotografiere ein Objekt und finde es sofort zum günstigsten Preis im Internet.">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">📸</span>
+      <div>
+        <h1>SnapShop</h1>
+        <p class="tagline">Foto knipsen · günstig kaufen</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Schritt 1: Foto -->
+    <section id="capture" class="card">
+      <h2 class="step">1 · Foto vom Objekt</h2>
+      <p class="hint">Fotografiere den Gegenstand, den du kaufen willst – oder wähle ein Bild aus.</p>
+
+      <div id="dropzone" class="dropzone">
+        <img id="preview" alt="Vorschau" hidden>
+        <div id="dropPlaceholder" class="drop-placeholder">
+          <span class="drop-icon">🖼️</span>
+          <span>Tippen zum Fotografieren</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <label class="btn btn-primary">
+          📷 Kamera / Bild
+          <input id="fileInput" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <button id="analyzeBtn" class="btn btn-accent" disabled>🔍 Objekt erkennen</button>
+      </div>
+    </section>
+
+    <!-- Ladezustand -->
+    <section id="loading" class="card center" hidden>
+      <div class="spinner"></div>
+      <p>Objekt wird analysiert …</p>
+    </section>
+
+    <!-- Ergebnis -->
+    <section id="result" class="card" hidden>
+      <h2 class="step">2 · Erkannt</h2>
+      <div id="productBox" class="product-box"></div>
+
+      <h2 class="step">3 · Günstig kaufen</h2>
+      <p class="hint">Sortiert nach günstigstem Preis zuerst.</p>
+      <div id="shopLinks" class="shop-links"></div>
+
+      <details class="tweak">
+        <summary>Suchbegriff anpassen</summary>
+        <div class="btn-row">
+          <input id="searchTerm" type="text" class="text-input" placeholder="z. B. Bosch Akkuschrauber GSR 12V">
+          <button id="rebuildBtn" class="btn btn-primary">Links aktualisieren</button>
+        </div>
+      </details>
+
+      <button id="resetBtn" class="btn btn-ghost full">↺ Neues Foto</button>
+    </section>
+
+    <!-- Fehler / manueller Fallback -->
+    <section id="fallback" class="card" hidden>
+      <h2 class="step">Manuelle Suche</h2>
+      <p id="fallbackMsg" class="hint"></p>
+      <div class="btn-row">
+        <input id="manualTerm" type="text" class="text-input" placeholder="Was ist es? z. B. weiße Nike Air Force 1">
+        <button id="manualBtn" class="btn btn-accent">Kaufen suchen</button>
+      </div>
+    </section>
+
+    <p class="privacy">
+      🔒 Dein Foto wird nur zur Erkennung verarbeitet und nicht gespeichert.
+    </p>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Echte Konfiguration mit Secrets niemals committen
+api/config.php
+
+# System / Editor
+.DS_Store
+*.log
